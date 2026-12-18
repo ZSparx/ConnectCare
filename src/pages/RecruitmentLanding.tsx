@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { supabase } from '../lib/supabase';
 import {
   Headset,
-  TrendingUp,
   Wrench,
   CreditCard,
   MessageSquare,
@@ -36,7 +35,6 @@ type Props = {
 
 const SERVICES = [
   { icon: Headset, title: 'Customer Service', desc: 'Inbound and outbound customer support delivered by trained professionals who represent your brand with care.' },
-  { icon: TrendingUp, title: 'Sales & Lead Gen', desc: 'Inbound sales, outbound prospecting, and lead qualification to grow your pipeline and close more deals.' },
   { icon: Wrench, title: 'Technical Support', desc: 'Tier 1–3 technical assistance, troubleshooting, and product guidance for your customers.' },
   { icon: CreditCard, title: 'Billing & Collections', desc: 'Billing inquiries, payment processing, and accounts-receivable collections handled with professionalism.' },
   { icon: MessageSquare, title: 'Chat & Email Support', desc: 'Omnichannel support across live chat, email, and social messaging — wherever your customers are.' },
@@ -55,12 +53,11 @@ const AGENT_BENEFITS = [
   { icon: Home, title: 'Work From Home', desc: 'Skip the commute. Work from the comfort of your own home with a flexible, remote setup.' },
   { icon: Clock, title: 'Flexible Hours', desc: 'Choose full-time, part-time, or flexible schedules that fit your life and commitments.' },
   { icon: Globe2, title: 'Global Opportunities', desc: 'Access remote opportunities with clients across multiple countries and industries.' },
-  { icon: GraduationCap, title: 'Grow Your Skills', desc: 'Gain experience across customer service, sales, tech support, and more — all from home.' },
+  { icon: GraduationCap, title: 'Grow Your Skills', desc: 'Gain experience across customer service, tech support, and more — all from home.' },
 ];
 
 const SERVICE_OPTIONS = [
   'Customer Service',
-  'Sales & Lead Generation',
   'Technical Support',
   'Billing & Collections',
   'Chat & Email Support',
@@ -229,7 +226,7 @@ export default function RecruitmentLanding({ onApply, onSignIn, onHowItWorks, on
             We connect companies with skilled virtual call-center professionals — and help people find rewarding work-from-home opportunities that fit their lives.
           </p>
           <p className="text-slate-500 text-sm sm:text-base max-w-2xl mx-auto mb-10">
-            Customer service, sales, technical support, and back-office solutions delivered by a global talent pool — built for the modern remote workforce.
+            Customer service, technical support, and back-office solutions delivered by a global talent pool — built for the modern remote workforce.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <button

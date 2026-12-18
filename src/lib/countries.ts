@@ -314,7 +314,6 @@ export const SKILL_OPTIONS = [
 
 export const OPPORTUNITY_PREFERENCE_OPTIONS = [
   'Customer Service',
-  'Sales',
   'Technical Support',
   'Chat Support',
   'Email Support',
