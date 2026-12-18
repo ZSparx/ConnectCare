@@ -36,7 +36,7 @@ type Props = {
 const SERVICES = [
   { icon: Headset, title: 'Customer Service', desc: 'Inbound and outbound customer support delivered by trained professionals who represent your brand with care.' },
   { icon: Wrench, title: 'Technical Support', desc: 'Tier 1–3 technical assistance, troubleshooting, and product guidance for your customers.' },
-  { icon: CreditCard, title: 'Billing & Collections', desc: 'Billing inquiries, payment processing, and accounts-receivable collections handled with professionalism.' },
+  { icon: CreditCard, title: 'Billing Support', desc: 'Billing inquiries, payment status, and account updates handled with professionalism.' },
   { icon: MessageSquare, title: 'Chat & Email Support', desc: 'Omnichannel support across live chat, email, and social messaging — wherever your customers are.' },
   { icon: ClipboardList, title: 'Back-Office Support', desc: 'Data entry, order processing, scheduling, and administrative tasks that keep your operations running.' },
   { icon: Truck, title: 'Dispatch', desc: 'Real-time dispatch coordination for fleets and field teams, keeping jobs, drivers, and customers in sync.' },
@@ -59,7 +59,7 @@ const AGENT_BENEFITS = [
 const SERVICE_OPTIONS = [
   'Customer Service',
   'Technical Support',
-  'Billing & Collections',
+  'Billing Support',
   'Chat & Email Support',
   'Back-Office Support',
   'Dispatch',

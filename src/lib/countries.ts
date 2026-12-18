@@ -320,7 +320,6 @@ export const OPPORTUNITY_PREFERENCE_OPTIONS = [
   'Back Office',
   'Administrative',
   'Billing',
-  'Collections',
   'Dispatch',
   'Other',
 ];
