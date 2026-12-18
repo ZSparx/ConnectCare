@@ -91,6 +91,15 @@ export default function AdminDashboard() {
   const [addCompanyLoading, setAddCompanyLoading] = useState(false);
   const [addCompanyForm, setAddCompanyForm] = useState({ name: '', industry: '', contact_name: '', contact_email: '', priority: 'medium' });
   const [formError, setFormError] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [newStatus, setNewStatus] = useState({ key: '', label: '' });
+  const [statusSaving, setStatusSaving] = useState(false);
+  const [labelDrafts, setLabelDrafts] = useState<Record<string, string>>({});
+
+  function reportError(action: string, error: { message: string }) {
+    console.error(action, error);
+    setActionError(`Could not ${action}. ${error.message}`);
+  }
 
   // Agent pool state
   const [poolData, setPoolData] = useState<AgentDetail[]>([]);
@@ -189,7 +198,8 @@ export default function AdminDashboard() {
   }
 
   async function updateInquiryStatus(inquiryId: string, newStatus: string) {
-    await supabase.from('client_inquiries').update({ status: newStatus }).eq('id', inquiryId);
+    const { error } = await supabase.from('client_inquiries').update({ status: newStatus }).eq('id', inquiryId);
+    if (error) { reportError('update the inquiry status', error); return; }
     await fetchInquiries();
     if (selectedInquiry && selectedInquiry.id === inquiryId) {
       setSelectedInquiry({ ...selectedInquiry, status: newStatus as 'new' | 'contacted' });
@@ -214,11 +224,12 @@ export default function AdminDashboard() {
     const rate = Number(rateInputs[agentId]);
     if (!(rate >= 0)) return;
     setRateSaving(agentId);
-    await supabase.from('agent_compensation').upsert({
+    const { error } = await supabase.from('agent_compensation').upsert({
       agent_id: agentId,
       hourly_rate: rate,
       updated_at: new Date().toISOString(),
     }, { onConflict: 'agent_id' });
+    if (error) reportError('save the hourly rate', error);
     await fetchTimesheet();
     setRateSaving(null);
   }
@@ -358,11 +369,12 @@ export default function AdminDashboard() {
 
   async function sendMessage() {
     if (!selectedAgent || !newMessage.trim() || !user) return;
-    await supabase.from('agent_messages').insert({
+    const { error } = await supabase.from('agent_messages').insert({
       agent_id: selectedAgent.profile.id,
       sender_id: user.id,
       body: newMessage.trim(),
     });
+    if (error) { reportError('send the message', error); return; }
     setNewMessage('');
     const { data } = await supabase.from('agent_messages').select('*').eq('agent_id', selectedAgent.profile.id).order('created_at', { ascending: false });
     setMessages(data ?? []);
@@ -370,11 +382,12 @@ export default function AdminDashboard() {
 
   async function addNote() {
     if (!selectedAgent || !newNote.trim() || !user) return;
-    await supabase.from('recruiter_notes').insert({
+    const { error } = await supabase.from('recruiter_notes').insert({
       agent_id: selectedAgent.profile.id,
       recruiter_id: user.id,
       note: newNote.trim(),
     });
+    if (error) { reportError('add the note', error); return; }
     setNewNote('');
     const { data } = await supabase.from('recruiter_notes').select('*').eq('agent_id', selectedAgent.profile.id).order('created_at', { ascending: false });
     setNotes(data ?? []);
@@ -382,25 +395,59 @@ export default function AdminDashboard() {
 
   async function updateApplicationStatus(newStatus: string) {
     if (!selectedAgent?.application || !user) return;
-    await supabase.from('agent_applications').update({ status: newStatus, updated_at: new Date().toISOString() }).eq('agent_id', selectedAgent.profile.id);
-    await supabase.from('agent_status_history').insert({
+    const { error: statusError } = await supabase.from('agent_applications').update({ status: newStatus, updated_at: new Date().toISOString() }).eq('agent_id', selectedAgent.profile.id);
+    if (statusError) { reportError('update the application status', statusError); return; }
+    const { error: historyError } = await supabase.from('agent_status_history').insert({
       agent_id: selectedAgent.profile.id,
       status: newStatus,
       changed_by: user.id,
       note: 'Status updated by admin',
     });
+    if (historyError) reportError('record the status history', historyError);
     setSelectedAgent({ ...selectedAgent, application: { ...selectedAgent.application, status: newStatus } });
+  }
+
+  async function saveStatus(id: string, changes: { label?: string; is_active?: boolean; sort_order?: number }) {
+    const { error } = await supabase
+      .from('application_status_config')
+      .update({ ...changes, updated_at: new Date().toISOString() })
+      .eq('id', id);
+    if (error) { reportError('save the status', error); return; }
+    await fetchStatusConfig();
+  }
+
+  async function addStatus(e: React.FormEvent) {
+    e.preventDefault();
+    const key = newStatus.key.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+    if (!key || !newStatus.label.trim()) return;
+    setStatusSaving(true);
+    const nextOrder = statusConfig.reduce((max, s) => Math.max(max, s.sort_order), 0) + 1;
+    const { error } = await supabase.from('application_status_config').insert({
+      status: key,
+      label: newStatus.label.trim(),
+      is_active: true,
+      sort_order: nextOrder,
+    });
+    setStatusSaving(false);
+    if (error) { reportError('add the status', error); return; }
+    setNewStatus({ key: '', label: '' });
+    await fetchStatusConfig();
   }
 
   async function submitCountry(e: React.FormEvent) {
     e.preventDefault();
     setCountryLoading(true);
-    await supabase.from('countries').insert({
+    const { error } = await supabase.from('countries').insert({
       name: countryForm.name,
       iso_code: countryForm.iso_code.toUpperCase(),
       application_status: countryForm.application_status,
       notes: countryForm.notes,
     });
+    if (error) {
+      reportError('add the country', error);
+      setCountryLoading(false);
+      return;
+    }
     setCountryForm({ name: '', iso_code: '', application_status: 'accepting', notes: '' });
     setShowAddCountry(false);
     await fetchCountries();
@@ -408,19 +455,26 @@ export default function AdminDashboard() {
   }
 
   async function updateCountryStatus(countryId: string, newStatus: string) {
-    await supabase.from('countries').update({ application_status: newStatus, updated_at: new Date().toISOString() }).eq('id', countryId);
+    const { error } = await supabase.from('countries').update({ application_status: newStatus, updated_at: new Date().toISOString() }).eq('id', countryId);
+    if (error) { reportError('update the country', error); return; }
     await fetchCountries();
   }
 
   async function deleteCountry(countryId: string) {
-    await supabase.from('countries').delete().eq('id', countryId);
+    const { error } = await supabase.from('countries').delete().eq('id', countryId);
+    if (error) { reportError('delete the country', error); return; }
     await fetchCountries();
   }
 
   async function submitOpportunity(e: React.FormEvent) {
     e.preventDefault();
     setOppLoading(true);
-    await supabase.from('opportunities').insert({ title: oppForm.title, description: oppForm.description, status: 'open' });
+    const { error } = await supabase.from('opportunities').insert({ title: oppForm.title, description: oppForm.description, status: 'open' });
+    if (error) {
+      reportError('add the opportunity', error);
+      setOppLoading(false);
+      return;
+    }
     setOppForm({ title: '', description: '' });
     setShowAddOpp(false);
     await fetchOpportunities();
@@ -429,31 +483,39 @@ export default function AdminDashboard() {
 
   async function toggleOpportunityStatus(oppId: string, currentStatus: string) {
     const newStatus = currentStatus === 'open' ? 'closed' : 'open';
-    await supabase.from('opportunities').update({ status: newStatus }).eq('id', oppId);
+    const { error } = await supabase.from('opportunities').update({ status: newStatus }).eq('id', oppId);
+    if (error) { reportError('update the opportunity', error); return; }
     await fetchOpportunities();
   }
 
   async function submitAssignment() {
     if (!assignModal || !selectedCompanyId) return;
     setAssignLoading(true);
-    await supabase.from('agent_assignments').insert({
+    const { error } = await supabase.from('agent_assignments').insert({
       agent_id: assignModal.agent.id,
       company_id: selectedCompanyId,
       notes: assignNote.trim(),
     });
+    if (error) {
+      reportError('assign the agent', error);
+      setAssignLoading(false);
+      return;
+    }
     await fetchAll();
     setAssignModal(null);
     setAssignLoading(false);
   }
 
   async function removeAssignment(assignmentId: string) {
-    await supabase.from('agent_assignments').delete().eq('id', assignmentId);
+    const { error } = await supabase.from('agent_assignments').delete().eq('id', assignmentId);
+    if (error) { reportError('remove the assignment', error); return; }
     await fetchAll();
   }
 
   async function toggleAgentRole(agent: Profile) {
     const newRole = agent.role === 'admin' ? 'agent' : 'admin';
-    await supabase.from('profiles').update({ role: newRole }).eq('id', agent.id);
+    const { error } = await supabase.from('profiles').update({ role: newRole }).eq('id', agent.id);
+    if (error) { reportError('change the role', error); return; }
     await fetchAll();
     if (selectedAgent && selectedAgent.profile.id === agent.id) {
       setSelectedAgent({ ...selectedAgent, profile: { ...selectedAgent.profile, role: newRole } });
@@ -569,6 +631,13 @@ export default function AdminDashboard() {
             </button>
           ))}
         </div>
+
+        {actionError && (
+          <div role="alert" className="mb-6 flex items-start justify-between gap-4 bg-red-500/10 border border-red-500/25 rounded-xl px-4 py-3 text-sm text-red-300">
+            <span>{actionError}</span>
+            <button onClick={() => setActionError('')} className="text-red-300/80 hover:text-white text-xs font-medium shrink-0">Dismiss</button>
+          </div>
+        )}
 
         {loading ? (
           <div className="flex items-center justify-center py-32"><Loader2 size={32} className="animate-spin text-indigo-500" /></div>
@@ -974,18 +1043,85 @@ export default function AdminDashboard() {
                       </tr>
                     </thead>
                     <tbody>
-                      {statusConfig.map((s) => (
+                      {statusConfig.map((s, idx) => (
                         <tr key={s.id} className="border-b border-white/5 last:border-0">
                           <td className="px-4 py-3"><span className={`text-xs px-2 py-0.5 rounded-md border ${getStatusColor(s.status)}`}>{s.status}</span></td>
-                          <td className="px-4 py-3 text-slate-300">{s.label}</td>
-                          <td className="px-4 py-3"><span className={`text-xs ${s.is_active ? 'text-emerald-400' : 'text-slate-600'}`}>{s.is_active ? 'Yes' : 'No'}</span></td>
-                          <td className="px-4 py-3 text-slate-500 text-xs">{s.sort_order}</td>
+                          <td className="px-4 py-3">
+                            <input
+                              value={labelDrafts[s.id] ?? s.label}
+                              onChange={(e) => setLabelDrafts((d) => ({ ...d, [s.id]: e.target.value }))}
+                              onBlur={() => {
+                                const draft = (labelDrafts[s.id] ?? s.label).trim();
+                                setLabelDrafts((d) => { const rest = { ...d }; delete rest[s.id]; return rest; });
+                                if (draft && draft !== s.label) saveStatus(s.id, { label: draft });
+                              }}
+                              aria-label={`Label for ${s.status}`}
+                              className="w-full max-w-xs bg-slate-800 border border-white/10 text-white rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            />
+                          </td>
+                          <td className="px-4 py-3">
+                            <button
+                              onClick={() => saveStatus(s.id, { is_active: !s.is_active })}
+                              className={`text-xs px-2.5 py-1 rounded-md border transition-colors ${s.is_active ? 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20' : 'text-slate-500 border-white/10 hover:text-slate-300'}`}
+                            >
+                              {s.is_active ? 'Active' : 'Inactive'}
+                            </button>
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="flex items-center gap-1">
+                              <button
+                                disabled={idx === 0}
+                                onClick={() => {
+                                  const prev = statusConfig[idx - 1];
+                                  saveStatus(s.id, { sort_order: prev.sort_order }).then(() => saveStatus(prev.id, { sort_order: s.sort_order }));
+                                }}
+                                aria-label={`Move ${s.status} up`}
+                                className="px-2 py-1 text-xs text-slate-400 hover:text-white disabled:opacity-30 disabled:hover:text-slate-400"
+                              >Up</button>
+                              <button
+                                disabled={idx === statusConfig.length - 1}
+                                onClick={() => {
+                                  const next = statusConfig[idx + 1];
+                                  saveStatus(s.id, { sort_order: next.sort_order }).then(() => saveStatus(next.id, { sort_order: s.sort_order }));
+                                }}
+                                aria-label={`Move ${s.status} down`}
+                                className="px-2 py-1 text-xs text-slate-400 hover:text-white disabled:opacity-30 disabled:hover:text-slate-400"
+                              >Down</button>
+                            </div>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
-                <p className="text-slate-600 text-xs mt-3">Statuses are configurable. Admins can add, edit, or deactivate statuses from this table.</p>
+                <form onSubmit={addStatus} className="mt-4 flex flex-wrap items-end gap-3">
+                  <div>
+                    <label className="block text-xs text-slate-500 mb-1">Status key</label>
+                    <input
+                      value={newStatus.key}
+                      onChange={(e) => setNewStatus((n) => ({ ...n, key: e.target.value }))}
+                      placeholder="on_hold"
+                      className="bg-slate-800 border border-white/10 text-white placeholder-slate-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-500 mb-1">Label</label>
+                    <input
+                      value={newStatus.label}
+                      onChange={(e) => setNewStatus((n) => ({ ...n, label: e.target.value }))}
+                      placeholder="On hold"
+                      className="bg-slate-800 border border-white/10 text-white placeholder-slate-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={statusSaving || !newStatus.key.trim() || !newStatus.label.trim()}
+                    className="px-4 py-2 bg-indigo-500 hover:bg-indigo-400 disabled:opacity-50 text-white text-sm font-semibold rounded-lg transition-colors"
+                  >
+                    {statusSaving ? 'Adding...' : 'Add status'}
+                  </button>
+                </form>
+                <p className="text-slate-600 text-xs mt-3">Rename a status by editing its label. Deactivate a status to hide it from new selections. Existing applications keep their current status.</p>
               </div>
             )}
 
