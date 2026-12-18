@@ -20,10 +20,8 @@ export default function Header({ onNavigate }: Props) {
           <div className="flex items-baseline gap-1.5">
             <span className="text-white font-bold text-lg tracking-tight group-hover:text-indigo-300 transition-colors">Connect</span>
             <span className="text-indigo-400 font-bold text-lg tracking-tight group-hover:text-indigo-300 transition-colors">Care</span>
+            <span className="text-white font-bold text-lg tracking-tight">BPO</span>
           </div>
-          <span className="hidden sm:block ml-2 px-2 py-0.5 bg-indigo-500/10 border border-indigo-500/20 rounded-md text-xs font-medium text-indigo-400 tracking-wide">
-            BPO SERVICES
-          </span>
         </button>
 
         <div className="flex items-center gap-1">

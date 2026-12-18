@@ -89,7 +89,7 @@ export default function AuthPage({ onRecruitment }: Props = {}) {
             <div className="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center group-hover:bg-indigo-400 transition-colors">
               <Headset size={18} className="text-white" />
             </div>
-            <span className="text-white font-semibold text-xl tracking-tight group-hover:text-indigo-300 transition-colors">Connect Care</span>
+            <span className="text-white font-semibold text-xl tracking-tight group-hover:text-indigo-300 transition-colors">Connect Care BPO</span>
           </button>
         </header>
 
@@ -172,7 +172,7 @@ export default function AuthPage({ onRecruitment }: Props = {}) {
             <div className="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center group-hover:bg-indigo-400 transition-colors">
               <Headset size={18} className="text-white" />
             </div>
-            <span className="text-white font-semibold text-xl tracking-tight group-hover:text-indigo-300 transition-colors">Connect Care</span>
+            <span className="text-white font-semibold text-xl tracking-tight group-hover:text-indigo-300 transition-colors">Connect Care BPO</span>
           </button>
         </header>
 
@@ -222,7 +222,7 @@ export default function AuthPage({ onRecruitment }: Props = {}) {
           <div className="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center group-hover:bg-indigo-400 transition-colors">
             <Headset size={18} className="text-white" />
           </div>
-          <span className="text-white font-semibold text-xl tracking-tight group-hover:text-indigo-300 transition-colors">Connect Care</span>
+          <span className="text-white font-semibold text-xl tracking-tight group-hover:text-indigo-300 transition-colors">Connect Care BPO</span>
         </button>
       </header>
 
@@ -253,7 +253,7 @@ export default function AuthPage({ onRecruitment }: Props = {}) {
             <p className="text-slate-400 text-sm mb-8">
               {mode === 'signin'
                 ? 'Sign in to access the agent portal'
-                : 'Join the Connect Care agent pool'}
+                : 'Join the Connect Care BPO agent pool'}
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-5">
@@ -369,7 +369,7 @@ export default function AuthPage({ onRecruitment }: Props = {}) {
           </div>
 
           <p className="text-center text-slate-600 text-xs mt-6">
-            &copy; 2026 Connect Care. All rights reserved.
+            &copy; 2026 Connect Care BPO. All rights reserved.
           </p>
         </div>
       </div>

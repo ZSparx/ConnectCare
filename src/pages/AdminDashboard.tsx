@@ -1597,7 +1597,7 @@ export default function AdminDashboard() {
             </div>
 
             <a
-              href={`mailto:${selectedInquiry.email}?subject=Re: Your inquiry to Connect Care&body=Hi ${selectedInquiry.contact_name},%0D%0A%0D%0AThank you for reaching out to Connect Care regarding ${selectedInquiry.service_interest}.%0D%0A%0D%0A`}
+              href={`mailto:${selectedInquiry.email}?subject=Re: Your inquiry to Connect Care BPO&body=Hi ${selectedInquiry.contact_name},%0D%0A%0D%0AThank you for reaching out to Connect Care BPO regarding ${selectedInquiry.service_interest}.%0D%0A%0D%0A`}
               className="w-full flex items-center justify-center gap-2 px-5 py-3 bg-indigo-500 hover:bg-indigo-400 text-white text-sm font-semibold rounded-xl transition-all shadow-lg shadow-indigo-500/20"
             >
               <Mail size={16} /> Reply via Email

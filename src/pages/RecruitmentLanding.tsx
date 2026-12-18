@@ -140,10 +140,8 @@ export default function RecruitmentLanding({ onApply, onSignIn, onHowItWorks, on
             <div className="flex items-baseline gap-1.5">
               <span className="text-white font-bold text-lg tracking-tight">Connect</span>
               <span className="text-indigo-400 font-bold text-lg tracking-tight">Care</span>
+              <span className="text-white font-bold text-lg tracking-tight">BPO</span>
             </div>
-            <span className="hidden sm:block ml-2 px-2 py-0.5 bg-indigo-500/10 border border-indigo-500/20 rounded-md text-xs font-medium text-indigo-400 tracking-wide">
-              BPO SERVICES
-            </span>
           </div>
 
           <div className="hidden md:flex items-center gap-1">
@@ -290,7 +288,7 @@ export default function RecruitmentLanding({ onApply, onSignIn, onHowItWorks, on
       {/* ─── Why Choose Us ─── */}
       <section id="why-us" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
         <div className="text-center mb-12">
-          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-3">Why Choose Connect Care</h2>
+          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-3">Why Choose Connect Care BPO</h2>
           <p className="text-slate-400 text-sm sm:text-base max-w-xl mx-auto">
             Whether you're a company looking to scale support or a professional seeking remote work, we've built something for you.
           </p>
@@ -504,6 +502,7 @@ export default function RecruitmentLanding({ onApply, onSignIn, onHowItWorks, on
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-white font-bold text-lg tracking-tight">Connect</span>
                   <span className="text-indigo-400 font-bold text-lg tracking-tight">Care</span>
+                  <span className="text-white font-bold text-lg tracking-tight">BPO</span>
                 </div>
               </div>
               <p className="text-slate-500 text-sm max-w-xs">
@@ -556,7 +555,7 @@ export default function RecruitmentLanding({ onApply, onSignIn, onHowItWorks, on
           </div>
           <div className="mt-10 pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-3">
             <p className="text-slate-600 text-xs">
-              &copy; {new Date().getFullYear()} Connect Care. All rights reserved.
+              &copy; {new Date().getFullYear()} Connect Care BPO. All rights reserved.
             </p>
             <p className="text-slate-600 text-xs">
               Professional BPO Services & Remote Work Opportunities
